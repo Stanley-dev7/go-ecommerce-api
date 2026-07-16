@@ -30,6 +30,8 @@ func main() {
 	// Register Routes
 	routes.RegisterAuthRoutes(router)
 	routes.RegisterProductRoutes(router)
+	routes.RegisterCartRoutes(router)
+	routes.RegisterOrderRoutes(router)
 
 	// Health Check
 	router.HandleFunc("/api/health", func(w http.ResponseWriter, r *http.Request) {

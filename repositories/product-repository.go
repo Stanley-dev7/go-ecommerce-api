@@ -104,3 +104,60 @@ func (r *ProductRepository) GetByID(id int) (*models.Product, error) {
 
 	return &product, err
 }
+
+// Update Product
+func (r *ProductRepository) Update(product *models.Product) error {
+
+	query := `
+	UPDATE products
+	SET
+		name=$1,
+		description=$2,
+		price=$3,
+		stock=$4,
+		category=$5
+	WHERE id=$6
+	`
+
+	_, err := database.DB.Exec(
+		query,
+		product.Name,
+		product.Description,
+		product.Price,
+		product.Stock,
+		product.Category,
+		product.ID,
+	)
+
+	return err
+}
+
+// Delete Product
+func (r *ProductRepository) Delete(id int) error {
+
+	query := `
+	DELETE FROM products
+	WHERE id=$1
+	`
+
+	_, err := database.DB.Exec(query, id)
+
+	return err
+}
+// Reduce Stock
+func (r *ProductRepository) ReduceStock(productID, quantity int) error {
+
+	query := `
+	UPDATE products
+	SET stock = stock - $1
+	WHERE id = $2
+	`
+
+	_, err := database.DB.Exec(
+		query,
+		quantity,
+		productID,
+	)
+
+	return err
+}

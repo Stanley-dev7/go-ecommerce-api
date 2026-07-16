@@ -17,11 +17,32 @@ func RegisterProductRoutes(router *mux.Router) {
 	router.HandleFunc("/api/products", productHandler.GetAll).Methods("GET")
 	router.HandleFunc("/api/products/{id}", productHandler.GetByID).Methods("GET")
 
-	// Protected Routes
+	// Admin Only Routes
+
 	router.Handle(
 		"/api/products",
 		middleware.JWTMiddleware(
-			http.HandlerFunc(productHandler.Create),
+			middleware.AdminOnly(
+				http.HandlerFunc(productHandler.Create),
+			),
 		),
 	).Methods("POST")
+
+	router.Handle(
+		"/api/products/{id}",
+		middleware.JWTMiddleware(
+			middleware.AdminOnly(
+				http.HandlerFunc(productHandler.Update),
+			),
+		),
+	).Methods("PUT")
+
+	router.Handle(
+		"/api/products/{id}",
+		middleware.JWTMiddleware(
+			middleware.AdminOnly(
+				http.HandlerFunc(productHandler.Delete),
+			),
+		),
+	).Methods("DELETE")
 }

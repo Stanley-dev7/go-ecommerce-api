@@ -54,3 +54,45 @@ func (s *ProductService) GetByID(id int) (*models.Product, error) {
 
 	return product, nil
 }
+
+// Update Product
+func (s *ProductService) Update(product *models.Product) error {
+
+	if product.Name == "" {
+		return errors.New("product name is required")
+	}
+
+	if product.Price <= 0 {
+		return errors.New("price must be greater than zero")
+	}
+
+	if product.Stock < 0 {
+		return errors.New("stock cannot be negative")
+	}
+
+	existingProduct, err := s.productRepo.GetByID(product.ID)
+	if err != nil {
+		return err
+	}
+
+	if existingProduct == nil {
+		return errors.New("product not found")
+	}
+
+	return s.productRepo.Update(product)
+}
+
+// Delete Product
+func (s *ProductService) Delete(id int) error {
+
+	product, err := s.productRepo.GetByID(id)
+	if err != nil {
+		return err
+	}
+
+	if product == nil {
+		return errors.New("product not found")
+	}
+
+	return s.productRepo.Delete(id)
+}
